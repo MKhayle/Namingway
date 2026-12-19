@@ -36,11 +36,16 @@ internal class Commands : IDisposable
 				case null:
 					this.Plugin.Ui.DrawSettings ^= true;
 					break;
+  
+				case "disableall":
+					foreach (var packGuid in Plugin.Config.EnabledPacks)
+						TogglePackByGuid(packGuid, false);
+					break;
 
 				case "help":
 				case "disable":
 				case "enable":
-					Print("To enable or disable a pack, please provide its GUID. Example: /namingway <enable|disable> <GUID>.");
+					Print("To enable or disable a pack, please provide its GUID. Example: /namingway <enable|disable|toggle> <GUID>. Or use /namingway disableall to disable all.");
 					break;
 
 				case not null when arguments.Contains("toggle"):
@@ -63,9 +68,7 @@ internal class Commands : IDisposable
 
 	private void TogglePack(string packId, bool enable, bool toggle = false)
 	{
-		Pack pack;
 		Guid packGuid;
-		string chatPrint;
 		try
 		{
 			packGuid = Guid.Parse(packId);
@@ -76,6 +79,13 @@ internal class Commands : IDisposable
 			Print("GUID not found, or it's an incorrect one. Please provide a correct GUID.");
 			return;
 		}
+		TogglePackByGuid(packGuid, enable, toggle);
+	}
+
+	private void TogglePackByGuid(Guid packGuid, bool enable, bool toggle = false)
+	{
+		Pack pack;
+		string chatPrint;
 
 		pack = Plugin.Config.FindEnabledPack(packGuid);
 
